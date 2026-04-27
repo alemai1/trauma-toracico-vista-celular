@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="slides-format" content="viewport">
+  <title>Traumatismo torácico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-bg: #F8FAFC;
+      --color-bg-deep: #EFF6FF;
+      --color-surface: #FFFFFF;
+      --color-text: #0F172A;
+      --color-text-secondary: #334155;
+      --color-text-muted: #64748B;
+      --color-accent-1: #0891B2;
+      --color-accent-2: #34D399;
+      --color-accent-3: #F59E0B;
+      --color-glass-bg: rgba(255,255,255,0.88);
+      --color-glass-border: rgba(15,23,42,0.08);
+      --color-vignette: rgba(0,0,0,0.05);
+      --font-display: 'Manrope', sans-serif;
+      --font-body: 'Manrope', sans-serif;
+    }
+  </style>
+  <style>
+    :root { --color-bg: #F8FAFC; --color-text: #0F172A; --glow-color-rgb: 8,145,178; --color-glass-bg: rgba(255,255,255,0.88); --color-glass-border: rgba(15,23,42,0.08); }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { background: var(--color-bg); margin: 0; }
+    body { font-family: var(--font-body); color: var(--color-text); overflow: hidden; height: 100vh; width: 100vw; }
+    .deck { width: 100vw; height: 100vh; position: relative; }
+    .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(0.95); transition: opacity 0.7s ease, transform 0.7s ease; pointer-events: none; overflow: hidden; }
+    .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+    .slide > .content { position: relative; z-index: 2; width: 100%; max-width: 1180px; padding: clamp(1.5rem, 4vw, 4rem); }
+    .nav-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 100; background: var(--color-glass-bg); backdrop-filter: blur(10px); padding: 10px 24px; border-radius: 40px; border: 1px solid var(--color-glass-border); box-shadow: 0 8px 28px rgba(15,23,42,0.08); }
+    .nav-btn { width: 40px; height: 40px; border: none; background: rgba(8,145,178,0.08); color: #0891B2; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .slide-dots { display: flex; gap: 8px; }
+    .slide-dots .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(15,23,42,0.14); cursor: pointer; transition: background 0.3s, transform 0.3s; }
+    .slide-dots .dot.active { background: #0891B2; transform: scale(1.3); }
+    .slide-counter { font-size: 0.8rem; color: #64748B; min-width: 44px; text-align: center; }
+    .reveal { opacity: 0; transform: translateY(20px); }
+    @keyframes float-slow { 0% { transform: translate(0, 0) scale(1); } 25% { transform: translate(60px, -50px) scale(1.12); } 50% { transform: translate(-40px, 40px) scale(0.9); } 75% { transform: translate(50px, 20px) scale(1.08); } 100% { transform: translate(0, 0) scale(1); } }
+    @keyframes float-drift { 0% { transform: translate(0, 0) scale(1) rotate(0deg); } 33% { transform: translate(-50px, -60px) scale(1.15) rotate(3deg); } 66% { transform: translate(40px, 30px) scale(0.88) rotate(-2deg); } 100% { transform: translate(0, 0) scale(1) rotate(0deg); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    .gradient-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: float-slow 10s ease-in-out infinite; }
+    .blob:nth-child(2) { animation: float-drift 14s ease-in-out infinite; }
+    .blob:nth-child(3) { animation: float-slow 18s ease-in-out infinite reverse; }
+    .slide::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 256px 256px; opacity: 0.02; mix-blend-mode: multiply; }
+    .slide::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, transparent 50%, var(--color-vignette) 100%); }
+    .mouse-spotlight{position:fixed;inset:0;z-index:99;pointer-events:none;}
+    .metric-card,.glass-card,.summary-card{background: rgba(255,255,255,0.9); border:1px solid rgba(15,23,42,0.08); box-shadow:0 12px 34px rgba(15,23,42,0.08); border-radius:24px;}
+    .bar-track{height:24px;background:rgba(8,145,178,0.08);border-radius:999px;overflow:hidden;border:1px solid rgba(8,145,178,0.08)}
+    .bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#0891B2,#34D399)}
+    .timeline-line{position:absolute;left:22px;top:4px;bottom:4px;width:3px;background:linear-gradient(180deg,#0891B2,#34D399);border-radius:999px;opacity:.35}
+    .timeline-dot{width:18px;height:18px;border-radius:50%;background:#0891B2;box-shadow:0 0 0 8px rgba(8,145,178,.12)}
+    .pill{display:inline-flex;padding:.45rem .9rem;border-radius:999px;background:rgba(8,145,178,.1);color:#0c4a6e;font-weight:700;font-size:.82rem;letter-spacing:.03em;text-transform:uppercase}
+    .big-num{font-size:clamp(2.2rem,5vw,4rem);font-weight:800;line-height:1}
+    .hero-emoji{font-size:112px;animation: float 3s ease-in-out infinite;filter: drop-shadow(0 10px 20px rgba(8,145,178,.15));}
+    .small-note{font-size:.82rem;color:#64748B}
+    .section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
+    .card-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+    .card-grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+
+    @media (max-width: 900px) {
+      .slide > .content { max-width: 100%; padding: 1.1rem; }
+      .section-grid, .card-grid-3, .card-grid-4, .grid.grid-cols-2, .grid.grid-cols-3, .grid.grid-cols-4 { grid-template-columns: 1fr !important; }
+      .summary-card, .glass-card, .metric-card { border-radius: 18px; padding: 1rem !important; }
+      h1 { font-size: clamp(2rem, 9vw, 3rem) !important; }
+      h2 { font-size: clamp(1.7rem, 7vw, 2.4rem) !important; line-height: 1.05 !important; }
+      .hero-emoji { font-size: 76px; }
+      .big-num { font-size: clamp(1.6rem, 8vw, 2.4rem); }
+      .nav-controls { bottom: 10px; padding: 8px 14px; gap: 10px; }
+      .nav-btn { width: 34px; height: 34px; }
+      .small-note { font-size: .74rem; }
+      .timeline-line { left: 15px; }
+      .timeline-dot { width: 14px; height: 14px; box-shadow: 0 0 0 6px rgba(8,145,178,.12); }
+      ul { padding-left: 1.1rem; }
+      .particle-canvas, .particle-canvas-ambient { opacity: .35; }
+    }
+    @media (max-width: 520px) {
+      body, .slide { height: 100dvh; }
+      .slide > .content { padding: .9rem; }
+      .pill { font-size: .68rem; padding: .35rem .7rem; }
+      p, li, .text-lg { font-size: .98rem !important; line-height: 1.35 !important; }
+      .text-2xl { font-size: 1.25rem !important; }
+      .text-xl { font-size: 1.05rem !important; }
+      .text-5xl { font-size: 1.9rem !important; }
+      .space-y-5 > * + * { margin-top: .7rem !important; }
+      .grid, .section-grid, .card-grid-3, .card-grid-4 { gap: .75rem !important; }
+      .nav-controls { transform: translateX(-50%) scale(.92); }
+      .mouse-spotlight { display:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="mouse-spotlight"></div>
+<div class="deck">
+  <div class="slide slide-1 active" data-slide="1">
+    <div class="gradient-mesh">
+      <div class="blob" style="width: 460px; height: 460px; top: -120px; right: -100px; background: #0891B2; opacity: 0.14;"></div>
+      <div class="blob" style="width: 320px; height: 320px; bottom: -80px; left: -60px; background: #34D399; opacity: 0.13;"></div>
+      <div class="blob" style="width: 220px; height: 220px; top: 40%; left: 20%; background: #F59E0B; opacity: 0.10;"></div>
+    </div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1"></canvas>
+    <div class="content text-center">
+      <div class="hero-emoji reveal">🫁</div>
+      <div class="pill reveal mx-auto mb-5">Urgencias y trauma</div>
+      <h1 class="reveal text-[clamp(2.5rem,6vw,5rem)] font-extrabold tracking-tight text-sky-700">Traumatismo torácico</h1>
+      <p class="reveal text-[clamp(1rem,1.8vw,1.35rem)] text-slate-600 tracking-[4px] uppercase mt-4">Concepto, lesiones, clínica y manejo inicial</p>
+    </div>
+  </div>
+
+  <div class="slide slide-2" data-slide="2">
+    <div class="gradient-mesh"><div class="blob" style="width:330px;height:330px;top:-60px;right:-40px;background:#0891B2;opacity:.08"></div><div class="blob" style="width:260px;height:260px;bottom:-40px;left:-40px;background:#34D399;opacity:.08"></div></div>
+    <div class="content">
+      <h2 class="reveal text-5xl font-extrabold text-slate-900 mb-8">Definición</h2>
+      <div class="summary-card p-10 reveal">
+        <p class="text-2xl leading-relaxed text-slate-700">Es toda lesión que afecta las estructuras del tórax, incluyendo caja torácica, parénquima pulmonar, pleura y contenido del mediastino.</p>
+        <div class="grid grid-cols-3 gap-5 mt-8">
+          <div class="metric-card p-6 reveal"><div class="text-lg font-bold text-sky-700">Compromete</div><div class="mt-2 text-slate-600">Respiración y circulación</div></div>
+          <div class="metric-card p-6 reveal"><div class="text-lg font-bold text-sky-700">Impacto</div><div class="mt-2 text-slate-600">Alta discapacidad y mortalidad</div></div>
+          <div class="metric-card p-6 reveal"><div class="text-lg font-bold text-sky-700">Prioridad</div><div class="mt-2 text-slate-600">Urgencia potencialmente vital</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-3" data-slide="3">
+    <div class="gradient-mesh"><div class="blob" style="width:350px;height:350px;top:-80px;right:-60px;background:#34D399;opacity:.08"></div><div class="blob" style="width:220px;height:220px;bottom:-30px;left:-30px;background:#F59E0B;opacity:.07"></div></div>
+    <div class="content">
+      <h2 class="reveal text-5xl font-extrabold mb-8">Tipos según el mecanismo</h2>
+      <div class="section-grid mt-6">
+        <div class="glass-card p-8 reveal">
+          <div class="text-5xl mb-4">🚗</div>
+          <h3 class="text-2xl font-extrabold text-sky-700">Cerrado o contundente</h3>
+          <p class="mt-4 text-lg text-slate-700 leading-relaxed">No existe comunicación con el exterior. Se observa en accidentes de tránsito, caídas y golpes directos.</p>
+        </div>
+        <div class="glass-card p-8 reveal">
+          <div class="text-5xl mb-4">🔪</div>
+          <h3 class="text-2xl font-extrabold text-emerald-700">Abierto o penetrante</h3>
+          <p class="mt-4 text-lg text-slate-700 leading-relaxed">Hay herida en la pared torácica; puede deberse a arma blanca, arma de fuego u objetos punzantes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-4" data-slide="4">
+    <div class="gradient-mesh"><div class="blob" style="width:320px;height:320px;top:-70px;right:-20px;background:#0891B2;opacity:.07"></div><div class="blob" style="width:240px;height:240px;bottom:-50px;left:-30px;background:#34D399;opacity:.06"></div></div>
+    <div class="content">
+      <h2 class="reveal text-5xl font-extrabold mb-8">Lesiones frecuentes</h2>
+      <div class="card-grid-4">
+        <div class="metric-card p-6 reveal"><div class="text-3xl mb-3">🦴</div><div class="font-extrabold text-slate-900">Pared torácica</div><div class="mt-2 text-slate-600">Contusión, fracturas costales y esternales, tórax inestable.</div></div>
+        <div class="metric-card p-6 reveal"><div class="text-3xl mb-3">🫁</div><div class="font-extrabold text-slate-900">Pulmón y pleura</div><div class="mt-2 text-slate-600">Contusión pulmonar, neumotórax, hemotórax.</div></div>
+        <div class="metric-card p-6 reveal"><div class="text-3xl mb-3">❤️</div><div class="font-extrabold text-slate-900">Corazón y vasos</div><div class="mt-2 text-slate-600">Taponamiento, lesión cardíaca y rotura aórtica.</div></div>
+        <div class="metric-card p-6 reveal"><div class="text-3xl mb-3">🫧</div><div class="font-extrabold text-slate-900">Otras estructuras</div><div class="mt-2 text-slate-600">Lesión traqueobronquial, esofágica y diafragmática.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-5" data-slide="5">
+    <div class="gradient-mesh"><div class="blob" style="width:360px;height:360px;top:-100px;right:-100px;background:#0891B2;opacity:.1"></div><div class="blob" style="width:280px;height:280px;bottom:-80px;left:-60px;background:#34D399;opacity:.08"></div></div>
+    <canvas class="particle-canvas-ambient" style="position:absolute;inset:0;z-index:1"></canvas>
+    <div class="content text-center">
+      <div class="pill reveal mx-auto mb-5">Lesiones que matan primero</div>
+      <h2 class="reveal text-[clamp(2.4rem,5vw,4.5rem)] font-extrabold text-slate-900">Amenazas inmediatas</h2>
+      <div class="grid grid-cols-2 gap-6 mt-10 max-w-5xl mx-auto">
+        <div class="glass-card p-8 reveal text-left"><div class="text-2xl font-extrabold text-sky-700">Respiratorias</div><ul class="mt-4 text-lg text-slate-700 space-y-3"><li>Neumotórax a tensión</li><li>Neumotórax abierto</li><li>Hemotórax masivo</li><li>Tórax inestable</li></ul></div>
+        <div class="glass-card p-8 reveal text-left"><div class="text-2xl font-extrabold text-emerald-700">Hemodinámicas</div><ul class="mt-4 text-lg text-slate-700 space-y-3"><li>Taponamiento cardíaco</li><li>Lesión vascular mayor</li><li>Shock hemorrágico</li><li>Obstrucción de vía aérea</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-6" data-slide="6">
+    <div class="gradient-mesh"><div class="blob" style="width:330px;height:330px;top:-80px;right:-70px;background:#34D399;opacity:.08"></div><div class="blob" style="width:230px;height:230px;bottom:-50px;left:-20px;background:#F59E0B;opacity:.07"></div></div>
+    <div class="content">
+      <h2 class="reveal text-5xl font-extrabold mb-8">Manifestaciones clínicas</h2>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="summary-card p-8 reveal">
+          <div class="text-2xl font-extrabold text-slate-900 mb-4">Síntomas</div>
+          <ul class="text-lg text-slate-700 space-y-3">
+            <li>Dolor torácico, a menudo peor con la respiración.</li>
+            <li>Disnea y respiración rápida o superficial.</li>
+            <li>Sensación de opresión o fatiga respiratoria.</li>
+          </ul>
+        </div>
+        <div class="summary-card p-8 reveal">
+          <div class="text-2xl font-extrabold text-slate-900 mb-4">Signos</div>
+          <ul class="text-lg text-slate-700 space-y-3">
+            <li>Equimosis, deformidad y crepitación ósea.</li>
+            <li>Enfisema subcutáneo y ausencia de ruidos respiratorios.</li>
+            <li>Hipotensión, taquicardia, ingurgitación yugular o movimiento paradójico.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-7" data-slide="7">
+    <div class="gradient-mesh"><div class="blob" style="width:350px;height:350px;top:-90px;right:-40px;background:#0891B2;opacity:.07"></div><div class="blob" style="width:260px;height:260px;bottom:-60px;left:-50px;background:#34D399;opacity:.06"></div></div>
+    <div class="content">
+      <h2 class="reveal text-5xl font-extrabold mb-8">Causas habituales</h2>
+      <div class="card-grid-3">
+        <div class="glass-card p-8 reveal"><div class="text-5xl mb-4">🚑</div><div class="text-2xl font-extrabold text-sky-700">Accidentes viales</div><div class="mt-3 text-lg text-slate-700">Principal origen del trauma torácico cerrado.</div></div>
+        <div class="glass-card p-8 reveal"><div class="text-5xl mb-4">🏗️</div><div class="text-2xl font-extrabold text-emerald-700">Caídas y trabajo</div><div class="mt-3 text-lg text-slate-700">Frecuentes en altura, industria y actividades deportivas.</div></div>
+        <div class="glass-card p-8 reveal"><div class="text-5xl mb-4">⚠️</div><div class="text-2xl font-extrabold text-amber-600">Violencia</div><div class="mt-3 text-lg text-slate-700">Heridas por arma blanca, arma de fuego y agresiones.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-8" data-slide="8">
+    <div class="gradient-mesh"><div class="blob" style="width:360px;height:360px;top:-100px;right:-80px;background:#0891B2;opacity:.08"></div><div class="blob" style="width:240px;height:240px;bottom:-50px;left:-30px;background:#F59E0B;opacity:.06"></div></div>
+    <div class="content">
+      <h2 class="reveal text-5xl font-extrabold mb-8">Manejo inicial tipo ATLS</h2>
+      <div class="space-y-5 relative pl-2">
+        <div class="timeline-line"></div>
+        <div class="flex gap-5 items-start reveal"><div class="timeline-dot mt-2"></div><div class="glass-card p-6 flex-1"><div class="font-extrabold text-sky-700 text-xl">A — Airway</div><div class="mt-2 text-slate-700 text-lg">Asegurar vía aérea y proteger columna cervical; intubar si hay obstrucción parcial o completa.</div></div></div>
+        <div class="flex gap-5 items-start reveal"><div class="timeline-dot mt-2"></div><div class="glass-card p-6 flex-1"><div class="font-extrabold text-sky-700 text-xl">B — Breathing</div><div class="mt-2 text-slate-700 text-lg">Valorar expansión, ruidos respiratorios y saturación; tratar de inmediato neumotórax a tensión, abierto o hemotórax.</div></div></div>
+        <div class="flex gap-5 items-start reveal"><div class="timeline-dot mt-2"></div><div class="glass-card p-6 flex-1"><div class="font-extrabold text-sky-700 text-xl">C — Circulation</div><div class="mt-2 text-slate-700 text-lg">Buscar shock, controlar hemorragias y comenzar reposición de volumen y hemoderivados según necesidad.</div></div></div>
+        <div class="flex gap-5 items-start reveal"><div class="timeline-dot mt-2"></div><div class="glass-card p-6 flex-1"><div class="font-extrabold text-sky-700 text-xl">D/E — Disability / Exposure</div><div class="mt-2 text-slate-700 text-lg">Evaluar estado neurológico, exponer al paciente y buscar lesiones asociadas sin perder control térmico.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-9" data-slide="9">
+    <div class="gradient-mesh"><div class="blob" style="width:320px;height:320px;top:-80px;right:-50px;background:#34D399;opacity:.08"></div><div class="blob" style="width:230px;height:230px;bottom:-30px;left:-20px;background:#0891B2;opacity:.06"></div></div>
+    <div class="content">
+      <h2 class="reveal text-5xl font-extrabold mb-8">Estudios diagnósticos</h2>
+      <div class="card-grid-4">
+        <div class="metric-card p-6 reveal"><div class="text-3xl mb-3">🩺</div><div class="font-extrabold">Examen físico</div><div class="mt-2 text-slate-600">Primera herramienta para detectar disnea, ruidos disminuidos, enfisema subcutáneo y shock.</div></div>
+        <div class="metric-card p-6 reveal"><div class="text-3xl mb-3">📷</div><div class="font-extrabold">Rx de tórax</div><div class="mt-2 text-slate-600">Identifica fracturas, neumotórax, hemotórax y lesiones de manejo emergente.</div></div>
+        <div class="metric-card p-6 reveal"><div class="text-3xl mb-3">🖥️</div><div class="font-extrabold">e-FAST</div><div class="mt-2 text-slate-600">Útil para líquido pericárdico y valoración rápida en inestabilidad.</div></div>
+        <div class="metric-card p-6 reveal"><div class="text-3xl mb-3">🧠</div><div class="font-extrabold">TAC</div><div class="mt-2 text-slate-600">Mejor para contusión pulmonar, lesión vascular, diafragmática o esofágica en pacientes estables.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-10" data-slide="10">
+    <div class="gradient-mesh"><div class="blob" style="width:350px;height:350px;top:-80px;right:-70px;background:#0891B2;opacity:.08"></div><div class="blob" style="width:280px;height:280px;bottom:-80px;left:-60px;background:#34D399;opacity:.08"></div></div>
+    <div class="content">
+      <h2 class="reveal text-5xl font-extrabold mb-8">Qué se trata de inmediato</h2>
+      <div class="grid grid-cols-3 gap-6 mb-8">
+        <div class="metric-card p-6 reveal text-center"><div class="big-num text-sky-700">O₂</div><div class="mt-2 font-bold">Oxigenoterapia</div></div>
+        <div class="metric-card p-6 reveal text-center"><div class="big-num text-emerald-700">Drenaje</div><div class="mt-2 font-bold">Neumotórax / hemotórax</div></div>
+        <div class="metric-card p-6 reveal text-center"><div class="big-num text-amber-600">Cirugía</div><div class="mt-2 font-bold">Lesión mayor seleccionada</div></div>
+      </div>
+      <div class="summary-card p-8 reveal">
+        <div class="space-y-5">
+          <div><div class="flex justify-between text-sm font-bold text-slate-700 mb-2"><span>Compromiso ventilatorio</span><span>Prioridad máxima</span></div><div class="bar-track"><div class="bar-fill" data-width="100"></div></div></div>
+          <div><div class="flex justify-between text-sm font-bold text-slate-700 mb-2"><span>Shock / hemorragia</span><span>Muy alta</span></div><div class="bar-track"><div class="bar-fill" data-width="90"></div></div></div>
+          <div><div class="flex justify-between text-sm font-bold text-slate-700 mb-2"><span>Dolor y soporte</span><span>Alta</span></div><div class="bar-track"><div class="bar-fill" data-width="70"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-11" data-slide="11">
+    <div class="gradient-mesh"><div class="blob" style="width:420px;height:420px;top:-110px;right:-100px;background:#0891B2;opacity:.13"></div><div class="blob" style="width:280px;height:280px;bottom:-80px;left:-60px;background:#34D399;opacity:.12"></div><div class="blob" style="width:220px;height:220px;top:46%;left:16%;background:#F59E0B;opacity:.10"></div></div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1"></canvas>
+    <div class="content text-center">
+      <div class="hero-emoji reveal">🚨</div>
+      <h2 class="reveal text-[clamp(2.5rem,5vw,4.6rem)] font-extrabold text-sky-700">Mensaje clave</h2>
+      <p class="reveal text-2xl text-slate-700 max-w-4xl mx-auto leading-relaxed mt-5">Todo paciente con traumatismo torácico y dificultad respiratoria o inestabilidad hemodinámica debe manejarse como una urgencia vital hasta demostrar lo contrario.</p>
+      <p class="reveal small-note mt-6">Material resumido para clases, repaso y exposición.</p>
+    </div>
+  </div>
+
+  <div class="slide slide-12" data-slide="12">
+    <div class="gradient-mesh"><div class="blob" style="width:330px;height:330px;top:-70px;right:-40px;background:#0891B2;opacity:.08"></div><div class="blob" style="width:250px;height:250px;bottom:-50px;left:-30px;background:#34D399;opacity:.07"></div></div>
+    <div class="content">
+      <div class="pill reveal mb-5">ATLS avanzado</div>
+      <h2 class="reveal text-5xl font-extrabold mb-8">Algoritmo paso a paso</h2>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="glass-card p-7 reveal"><div class="font-extrabold text-sky-700 text-xl mb-3">1. A y control cervical</div><div class="text-lg text-slate-700">Buscar obstrucción, voz alterada, enfisema cervical y necesidad de intubación si la vía aérea no es segura.</div></div>
+        <div class="glass-card p-7 reveal"><div class="font-extrabold text-sky-700 text-xl mb-3">2. B y tórax letal</div><div class="text-lg text-slate-700">Inspección, palpación, percusión y auscultación; si sospecha neumotórax a tensión, abierto o hemotórax masivo, tratar primero.</div></div>
+        <div class="glass-card p-7 reveal"><div class="font-extrabold text-sky-700 text-xl mb-3">3. C y shock</div><div class="text-lg text-slate-700">Controlar hemorragia, iniciar acceso vascular, reanimación con fluidos y hemoderivados, y valorar sangrado intratorácico.</div></div>
+        <div class="glass-card p-7 reveal"><div class="font-extrabold text-sky-700 text-xl mb-3">4. Complementos</div><div class="text-lg text-slate-700">Monitorización, e-FAST, radiografía portátil y TAC solo si el paciente permanece estable tras la evaluación primaria.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-13" data-slide="13">
+    <div class="gradient-mesh"><div class="blob" style="width:340px;height:340px;top:-80px;right:-60px;background:#34D399;opacity:.08"></div><div class="blob" style="width:220px;height:220px;bottom:-30px;left:-30px;background:#F59E0B;opacity:.07"></div></div>
+    <div class="content">
+      <h2 class="reveal text-5xl font-extrabold mb-8">Lesiones letales inmediatas</h2>
+      <div class="card-grid-3">
+        <div class="glass-card p-7 reveal"><div class="text-4xl mb-3">💨</div><div class="font-extrabold text-slate-900 text-xl">Neumotórax a tensión</div><div class="mt-3 text-slate-700">Disnea grave, hipotensión, ruidos disminuidos e ingurgitación yugular. Se descomprime sin esperar radiografía.</div></div>
+        <div class="glass-card p-7 reveal"><div class="text-4xl mb-3">🩸</div><div class="font-extrabold text-slate-900 text-xl">Hemotórax masivo</div><div class="mt-3 text-slate-700">Compromiso ventilatorio y shock por gran sangrado pleural; requiere tubo grueso y eventual toracotomía.</div></div>
+        <div class="glass-card p-7 reveal"><div class="text-4xl mb-3">❤️</div><div class="font-extrabold text-slate-900 text-xl">Taponamiento cardíaco</div><div class="mt-3 text-slate-700">Hipotensión, ingurgitación yugular y choque obstructivo; el eco rápido y la cirugía orientan la resolución.</div></div>
+      </div>
+      <div class="summary-card p-7 reveal mt-6"><div class="text-lg text-slate-700">En la revisión secundaria también deben buscarse neumotórax simple, contusión pulmonar, tórax inestable, lesión cardíaca cerrada, lesión aórtica, ruptura diafragmática y ruptura esofágica.</div></div>
+    </div>
+  </div>
+
+  <div class="slide slide-14" data-slide="14">
+    <div class="gradient-mesh"><div class="blob" style="width:360px;height:360px;top:-90px;right:-70px;background:#0891B2;opacity:.08"></div><div class="blob" style="width:250px;height:250px;bottom:-60px;left:-40px;background:#34D399;opacity:.07"></div></div>
+    <canvas class="particle-canvas-ambient" style="position:absolute;inset:0;z-index:1"></canvas>
+    <div class="content">
+      <div class="pill reveal mb-5">Procedimientos para residentes</div>
+      <h2 class="reveal text-5xl font-extrabold mb-8">Tubo de toracostomía</h2>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="glass-card p-8 reveal"><div class="font-extrabold text-sky-700 text-2xl mb-4">Indicaciones</div><ul class="space-y-3 text-lg text-slate-700"><li>Neumotórax traumático significativo.</li><li>Hemotórax visible o con compromiso clínico.</li><li>Neumotórax a tensión tras descompresión inicial.</li></ul></div>
+        <div class="glass-card p-8 reveal"><div class="font-extrabold text-sky-700 text-2xl mb-4">Punto de inserción</div><ul class="space-y-3 text-lg text-slate-700"><li>Quinto espacio intercostal.</li><li>Anterior o a nivel de la línea axilar media.</li><li>En hemotórax, preferir tubo de gran calibre.</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-15" data-slide="15">
+    <div class="gradient-mesh"><div class="blob" style="width:330px;height:330px;top:-80px;right:-40px;background:#0891B2;opacity:.08"></div><div class="blob" style="width:220px;height:220px;bottom:-20px;left:-20px;background:#F59E0B;opacity:.07"></div></div>
+    <div class="content">
+      <h2 class="reveal text-5xl font-extrabold mb-8">Descompresión y toracotomía</h2>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="summary-card p-8 reveal">
+          <div class="font-extrabold text-2xl text-emerald-700 mb-4">Descompresión pleural</div>
+          <ul class="space-y-3 text-lg text-slate-700">
+            <li>Indicación clínica inmediata en neumotórax a tensión.</li>
+            <li>Las guías modernas citan el 4.º-5.º espacio intercostal en línea axilar media para descompresión con catéter.</li>
+            <li>Luego debe colocarse drenaje pleural definitivo.</li>
+          </ul>
+        </div>
+        <div class="summary-card p-8 reveal">
+          <div class="font-extrabold text-2xl text-amber-600 mb-4">Cuándo pensar en toracotomía</div>
+          <ul class="space-y-3 text-lg text-slate-700">
+            <li>Drenado inicial mayor de 1.500 mL.</li>
+            <li>Sangrado persistente de 200 mL/h o más por varias horas.</li>
+            <li>Compromiso respiratorio o hemodinámico mantenido.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav-controls">
+  <button class="nav-btn" aria-label="Anterior" onclick="changeSlide(-1)">&#8249;</button>
+  <div class="slide-dots" id="dots"></div>
+  <button class="nav-btn" aria-label="Siguiente" onclick="changeSlide(1)">&#8250;</button>
+  <span class="slide-counter" id="counter">1 / 15</span>
+</div>
+
+<script>
+let current = 1;
+const total = document.querySelectorAll('.slide').length;
+const dotsContainer = document.getElementById('dots');
+const counter = document.getElementById('counter');
+for (let i = 1; i <= total; i++) { const dot = document.createElement('div'); dot.className = 'dot' + (i === 1 ? ' active' : ''); dot.onclick = () => goToSlide(i); dotsContainer.appendChild(dot); }
+function goToSlide(n) { const prev = document.querySelector('.slide.active'); const next = document.querySelector(`.slide[data-slide="${n}"]`); if (prev) prev.classList.remove('active'); if (next) { next.classList.add('active'); animateSlide(next); } current = n; updateNav(); }
+function changeSlide(dir) { let next = current + dir; if (next < 1) next = total; if (next > total) next = 1; goToSlide(next); }
+function updateNav() { document.querySelectorAll('.dot').forEach((d, i) => { d.classList.toggle('active', i + 1 === current); }); counter.textContent = current + ' / ' + total; }
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); } });
+let touchStartX = 0; document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }); document.addEventListener('touchend', (e) => { const diff = touchStartX - e.changedTouches[0].clientX; if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1); });
+function animateSlide(slide) { slide.querySelectorAll('.reveal').forEach((el, i) => { el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(20px)'; el.offsetHeight; const delay = i * 0.08; el.style.transition = `opacity 0.35s ease ${delay}s, transform 0.35s ease ${delay}s`; el.style.opacity = '1'; el.style.transform = 'translateY(0px)'; }); animateSlideEffects(slide); }
+function animateSlideEffects(slide) { slide.querySelectorAll('.bar-fill:not(.fill-init)').forEach((bar, i) => { bar.classList.add('fill-init'); bar.style.width = '0%'; bar.style.transition = `width 0.5s ease ${i * 0.08}s`; bar.offsetHeight; bar.style.width = bar.dataset.width + '%'; }); }
+document.addEventListener('mousemove', (e) => { const spotlight = document.querySelector('.mouse-spotlight'); if (spotlight) { spotlight.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(8,145,178,0.06), transparent 40%)`; } });
+window.initParticles = function(canvas, options) { if (!canvas) return; const ctx = canvas.getContext('2d'); canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; const interactive = options.interactive !== false; const count = options.count || (interactive ? 55 : 18); let mx = -1000, my = -1000; const particles = Array.from({ length: count }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, size: Math.random() * 2.5 + 0.8, alpha: Math.random() * 0.35 + 0.08 })); if (interactive) { canvas.addEventListener('mousemove', (e) => { const rect = canvas.getBoundingClientRect(); mx = e.clientX - rect.left; my = e.clientY - rect.top; }); canvas.addEventListener('mouseleave', () => { mx = -1000; my = -1000; }); } (function animate() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { if (interactive) { const dx = p.x - mx, dy = p.y - my, dist = Math.sqrt(dx*dx + dy*dy) || 1; if (dist < 120) { const force = (120 - dist) / 120 * 2; p.vx += (dx / dist) * force * 0.1; p.vy += (dy / dist) * force * 0.1; } } p.vx *= 0.98; p.vy *= 0.98; p.x += p.vx; p.y += p.vy; if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0; if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fillStyle = `rgba(8,145,178,${p.alpha})`; ctx.fill(); }); requestAnimationFrame(animate); })(); };
+document.querySelectorAll('.particle-canvas').forEach(c => window.initParticles(c, { interactive: true, count: 55 }));
+document.querySelectorAll('.particle-canvas-ambient').forEach(c => window.initParticles(c, { interactive: false, count: 18 }));
+try { animateSlide(document.querySelector('.slide.active')); } catch(e) {}
+</script>
+</body>
+</html>
